@@ -400,24 +400,22 @@ asynStatus Xspress3::connect(void)
     } else {
         setIntegerParam(xsp3ConnectedParam, 1);
 
+        // Select clock source based on generation/mark
         int generation = xsp3->get_generation(xsp3_handle_, 0);
         int mark = 1;
 
-        if (xsp3_is_xsp3m_plus(0) == 1) {
-            mark = 2;
-        }
-        // Select clock source based on generation/mark
-        int clock_src = XSP3_CLK_SRC_XTAL; // default
+        // Default clock source for single board can be automatically chosen
+        // - XSP3M_CLK_SRC_LMK61E2 for Mk2 mini
+        // - XSP3M_CLK_SRC_CDCM61004 for Mk1 mini
+        int clock_src = XSP3_CLK_SRC_XTAL;
 
-        if (generation == 3) {
-            clock_src = XSP3M_CLK_SRC_LMK61E2;
-        } else if (generation == 2) {
-            if (mark == 2) {
-                clock_src = XSP4_CLK_SRC_MIDPLN_LMK61E2;
-            } else {
-                clock_src = XSP3M_CLK_SRC_CDCM61004;
-            }
+        if (xsp3_num_cards > 1 && xsp3_is_xsp3m_plus(0) == 1) {
+            // Use midplane for multiple X3X2 cards
+            // NOTE: this would fail on a 2 Mini box, 4 channel system
+            mark = 2;
+            clock_src = XSP4_CLK_SRC_MIDPLN_LMK61E2;
         }
+
         asynPrint(this->pasynUserSelf, ASYN_TRACE_FLOW, "%s Setting up clocks. Generation: %d Mark: %d Clock source: %d\n", functionName, generation, mark, clock_src);
         xsp3_status = xsp3->clocks_setup(
             xsp3_handle_,
@@ -1253,7 +1251,9 @@ asynStatus Xspress3::setTriggerMode(int mode, int invert_f0, int invert_veto, in
             // status = mapTriggerMode(mode, invert_f0, 0, debounce, &xsp3_trigger_mode);
             // xsp3_trigger_mode = 0;
         }
-        if (xsp3_is_xsp3m_plus(0) == 1) {
+        if (xsp3_num_cards > 1 && xsp3_is_xsp3m_plus(0) == 1) {
+            // Assume midplane for more than 1 card
+            // NOTE: this would fail on a 2 Mini box, 4 channel system
             xsp3_trigger_mode = xsp3_trigger_mode | XSP3_GLOB_TIMA_FROM_RADIAL;
         }
         int xsp3_status = xsp3->set_glob_timeA(xsp3_handle_, card, xsp3_trigger_mode);
