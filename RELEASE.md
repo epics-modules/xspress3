@@ -9,7 +9,15 @@ changes to the driver and underlying xspress3 library.
 
 This file tracks changes since v3.2.8.
 
-## Unreleased
+
+## 3.3.1  2026-Dec-2
+
+### Driver
+
+- Now use ADC clock instead of midplane for X3X2 when only a single card is present
+- setTriggerMode now only configures radial trigger if there is more than one card on
+  an X3X2 system so triggering works for single Xspress 3 Mini boxes. Additional work
+  is required to handle 2 Xspress 3 Mini boxes correctly.
 
 ### Library
 
@@ -25,13 +33,6 @@ This file tracks changes since v3.2.8.
   - Xspress4: fine time top from stream 14
   - Xspress3/4: Servo IIR Filter
   - Xspress3/mini/4: Debugged startup of xspress4d with firmware work on I2C glitch on power-up.
-
-### Driver
-
-- Now use ADC clock instead of midplane for X3X2 when only a single card is present
-- setTriggerMode now only configures radial trigger if there is more than one card on
-  an X3X2 system so triggering works for single Xspress 3 Mini boxes. Additional work
-  is required to handle 2 Xspress 3 Mini boxes correctly.
 
 
 ## 3.3.0  2026-Jan-30
