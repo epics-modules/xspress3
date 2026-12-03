@@ -10,7 +10,7 @@ changes to the driver and underlying xspress3 library.
 This file tracks changes since v3.2.8.
 
 
-## 3.3.1  2026-Dec-2
+## 3.4.0  2026-Dec-3
 
 ### Driver
 
